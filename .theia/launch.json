@@ -38,12 +38,12 @@
             }
         },
         {
-            "name": "lab6_uart_crc",
+            "name": "Final_Proj",
             "type": "ccs-debug",
             "request": "launch",
             "projectInfo": {
-                "name": "lab6_uart_crc",
-                "resourceId": "/lab6_uart_crc"
+                "name": "Final_Proj",
+                "resourceId": "/Final_Proj"
             }
         }
     ]

@@ -32,7 +32,7 @@
 
 #include "../pwm/fan_control.hpp"
 #include "../pwm/fan_pwm.hpp"
-#include "mspm0_pwm.hpp"
+#include "../drivers/mspm0_pwm.hpp"
 
 // Simulate temperature and RPM readings through the debugger.
 float volatile temperature = 45.0F;

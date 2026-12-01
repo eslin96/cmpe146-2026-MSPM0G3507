@@ -18,7 +18,7 @@ This module generates a nominal 25 kHz PWM signal for the smart PC fan controlle
 | MCU | MSPM0G3507 |
 | Timer | TIMA1 |
 | Channel | CCP0 |
-| Output | PA10 (PINCM21, peripheral function 5) |
+| Output | PB4 (PINCM17, peripheral function 4) |
 | Nominal timer clock | 32 MHz BUSCLK |
 | Nominal PWM frequency | 25 kHz |
 | LOAD | 1279 |
@@ -39,13 +39,13 @@ fan_controller::fan_pwm fan(pwm_hardware);
 fan.set_duty_cycle(50U);
 ```
 
-Create the objects once and keep them alive for as long as the controlling task uses them. Only one task should own and update the PWM driver. Do not reset TIMA1 or reconfigure PA10 elsewhere. Verify that the final application uses the assumed 32 MHz timer clock and that the LaunchPad jumper routing exposes PA10 at the intended header.
+Create the objects once and keep them alive for as long as the controlling task uses them. Only one task should own and update the PWM driver. Do not reset TIMA1 or reconfigure PB4 elsewhere. Verify that the final application uses the assumed 32 MHz timer clock and that the MOSFET gate is connected to PB4.
 
 `set_duty_cycle()` takes a `std::uint8_t` percentage; values above 100 are clamped to 100. `frequency()` returns the nominal configured frequency, not a measured frequency. The portable driver converts the percentage to the 16-bit PWM interface range (0–65535).
 
 ## PWM Verification
 
-Tested using Saleae Logic 2 at 24 MS/s on PA10. All five static duty-cycle tests passed. Runtime changes were made through a temporary debugger-controlled variable without rebuilding or restarting the MCU.
+Previously tested using Saleae Logic 2 at 24 MS/s on PA10, before moving the output to PB4. The PB4 routing still requires hardware verification. All five static duty-cycle tests passed. Runtime changes were made through a temporary debugger-controlled variable without rebuilding or restarting the MCU.
 
 | Requested duty cycle | Observed output | Static | Runtime |
 |---|---|---|---|

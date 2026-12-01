@@ -9,7 +9,7 @@
 // cycles through every fault the screen can report.
 //
 // This file is only a test harness. The final application should not compile
-// it; it should copy the setup in main() and the I2C interrupt handler hookup.
+// it; it should reuse the pin and bus setup in main().
 
 #include <algorithm>
 #include <cmath>
@@ -21,11 +21,7 @@
 
 #include "../../hal/i2c.hpp"
 
-// The I2C driver defines the I2C0/I2C1 interrupt handlers when this macro is
-// set. It must be defined in exactly one .cpp file of the final application.
-#define MSPM0G_I2C_IMPLEMENTATION
-#include "../../hal/mspm0g_i2c.hpp"
-#include "../display/display_task.hpp"
+#include "../drivers/msp0g_i2c.hpp"
 #include "../display/fan_screen.hpp"
 #include "../display/ssd1306.hpp"
 #include "../drivers/msp0g_iomux.hpp"
@@ -34,6 +30,65 @@ namespace {
 
 using fan_controller::fan_control_result;
 using fan_controller::rpm_reading;
+
+// ---------------------------------------------------------------------------
+// Standalone display task (the integrated OLED task lives in Final_proj.cpp)
+// ---------------------------------------------------------------------------
+
+constexpr std::uint16_t display_task_stack_words = 256U;
+
+struct display_task_context
+{
+  fan_controller::fan_screen* screen;
+  QueueHandle_t temperature_queue;
+  QueueHandle_t rpm_queue;
+  QueueHandle_t control_queue;
+  std::uint32_t refresh_period_ms;
+};
+
+void display_task(void* p_parameter)
+{
+  auto* const context = static_cast<display_task_context*>(p_parameter);
+  if (context == nullptr || context->screen == nullptr ||
+      context->refresh_period_ms == 0U) {
+    vTaskDelete(nullptr);
+    return;
+  }
+
+  TickType_t period = pdMS_TO_TICKS(context->refresh_period_ms);
+  if (period == 0U) {
+    period = 1U;
+  }
+
+  fan_controller::fan_status status{};
+  TickType_t next_wake = xTaskGetTickCount();
+  while (true) {
+    if (context->temperature_queue != nullptr) {
+      float temperature = 0.0F;
+      if (xQueuePeek(context->temperature_queue, &temperature, 0U) == pdPASS) {
+        status.temperature_celsius = temperature;
+      }
+    }
+    if (context->rpm_queue != nullptr) {
+      rpm_reading reading{};
+      if (xQueuePeek(context->rpm_queue, &reading, 0U) == pdPASS) {
+        status.rpm = reading;
+      }
+    }
+    if (context->control_queue != nullptr) {
+      fan_control_result result{};
+      if (xQueuePeek(context->control_queue, &result, 0U) == pdPASS) {
+        status.control = result;
+      }
+    }
+    (void)context->screen->update(status);
+    vTaskDelayUntil(&next_wake, period);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Simulated sensor and controller data
+// ---------------------------------------------------------------------------
 
 // How long each simulated situation lasts, and how often data is published.
 constexpr std::uint32_t phase_duration_ms = 6000;
@@ -135,8 +190,8 @@ int main()
     msp0g::iomux_settings{ lab1::pin_resistor::pull_up, true });
 
   // The I2C bus driver turns the hardware into the lab4::i2c interface.
-  static mspm0g_i2c bus(mspm0g_i2c::port::i2c1);
-  bus.configure(lab4::i2c::settings{ 400'000 });
+  static msp0g::msp0g_i2c bus(
+    lab4::i2c::settings{ 400'000 }, msp0g::i2cx::i2c1);
 
   // The portable display driver only sees the lab4::i2c interface.
   static fan_controller::ssd1306 display(bus);
@@ -148,7 +203,7 @@ int main()
     xQueueCreate(1, sizeof(fan_control_result)),
   };
 
-  static fan_controller::display_task_context display_context{
+  static display_task_context display_context{
     &screen,
     simulation.temperature_queue,
     simulation.rpm_queue,
@@ -163,9 +218,9 @@ int main()
               tskIDLE_PRIORITY + 2U,
               nullptr);
 
-  xTaskCreate(fan_controller::display_task,
+  xTaskCreate(display_task,
               "Display",
-              fan_controller::display_task_stack_words,
+              display_task_stack_words,
               &display_context,
               tskIDLE_PRIORITY + 1U,
               nullptr);

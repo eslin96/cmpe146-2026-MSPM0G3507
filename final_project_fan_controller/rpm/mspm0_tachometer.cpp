@@ -11,14 +11,14 @@ mspm0_tachometer::mspm0_tachometer(mspm0_tachometer_config p_config)
 {
 }
 
-mspm0_tachometer_config mspm0_tachometer::launchpad_pa14(
+mspm0_tachometer_config mspm0_tachometer::launchpad_pa12(
   std::uint32_t p_pulses_per_revolution)
 {
   return {
     GPIOA,
-    DL_GPIO_PIN_14,
-    IOMUX_PINCM36,
-    DL_GPIO_PIN_14_EDGE_FALL,
+    DL_GPIO_PIN_12,
+    IOMUX_PINCM34,
+    DL_GPIO_PIN_12_EDGE_FALL,
     GPIOA_INT_IRQn,
     p_pulses_per_revolution
   };
@@ -30,6 +30,13 @@ bool mspm0_tachometer::initialize()
       (m_config.pin & (m_config.pin - 1U)) != 0U ||
       m_config.pulses_per_revolution == 0U) {
     return false;
+  }
+
+  // Initialize GPIO power here because the application does not use SysConfig.
+  // Preserve the port configuration if another driver already powered it.
+  if (!DL_GPIO_isPowerEnabled(m_config.port)) {
+    DL_GPIO_enablePower(m_config.port);
+    DL_Common_delayCycles(16U);
   }
 
   // The PC-fan tachometer is normally an open-collector output. The

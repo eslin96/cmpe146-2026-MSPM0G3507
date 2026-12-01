@@ -33,9 +33,9 @@ mspm0_pwm::mspm0_pwm(std::uint32_t p_frequency_hz)
   // 0xB1 is the reset key.
   TIMA1->GPRCM.RSTCTL = (0xB1U << 24) | (1U << 1) | (1U << 0);
 
-  // Enable power to GPIOA without resetting its other pins.
+  // Enable power to GPIOB without resetting its other pins.
   // 0x26 is the power key and bit 0 enables power.
-  GPIOA->GPRCM.PWREN = (0x26U << 24) | (1U << 0);
+  GPIOB->GPRCM.PWREN = (0x26U << 24) | (1U << 0);
 
   // Enable power to TIMA1.
   TIMA1->GPRCM.PWREN = (0x26U << 24) | (1U << 0);
@@ -81,13 +81,13 @@ mspm0_pwm::mspm0_pwm(std::uint32_t p_frequency_hz)
   // Configure channel 0 as an output.
   TIMA1->COMMONREGS.CCPD = (1U << 0);
 
-  // Route TIMA1 CCP0 to PA10.
-  // Bits 2 and 0 select peripheral function 5.
+  // Route TIMA1 CCP0 to PB4 using peripheral function 4.
   // Bit 7 connects the pin to the peripheral.
-  IOMUX->SECCFG.PINCM[IOMUX_PINCM21] = (1U << 7) | (1U << 2) | (1U << 0);
+  IOMUX->SECCFG.PINCM[IOMUX_PINCM17] =
+    (1U << 7) | IOMUX_PINCM17_PF_TIMA1_CCP0;
 
-  // Enable PA10 output.
-  GPIOA->DOESET31_0 = (1U << 10);
+  // Enable PB4 output.
+  GPIOB->DOESET31_0 = (1U << 4);
 
   // Enable the timer clock.
   TIMA1->COMMONREGS.CCLKCTL = (1U << 0);

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <projectDescription>
-	<name>lab6_uart_crc</name>
+	<name>Final_Proj</name>
 	<comment></comment>
 	<projects>
 		<project>freertos_kernel</project>
@@ -18,4 +18,11 @@
 		<nature>org.eclipse.cdt.managedbuilder.core.managedBuildNature</nature>
 		<nature>org.eclipse.cdt.core.ccnature</nature>
 	</natures>
+	<linkedResources>
+		<link>
+			<name>final_project_fan_controller</name>
+			<type>2</type>
+			<locationURI>PARENT-1-PROJECT_LOC/final_project_fan_controller</locationURI>
+		</link>
+	</linkedResources>
 </projectDescription>
