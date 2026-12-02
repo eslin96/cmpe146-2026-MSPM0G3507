@@ -45,7 +45,7 @@ bool mspm0_tachometer::initialize()
     m_config.iomux,
     DL_GPIO_INVERSION_DISABLE,
     DL_GPIO_RESISTOR_PULL_UP,
-    DL_GPIO_HYSTERESIS_DISABLE,
+    DL_GPIO_HYSTERESIS_ENABLE,
     DL_GPIO_WAKEUP_DISABLE);
 
   // GPIO pins 0-15 and 16-31 use separate edge-polarity registers. Preserve

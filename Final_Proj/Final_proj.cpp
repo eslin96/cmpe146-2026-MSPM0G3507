@@ -82,10 +82,10 @@ int main()
 
   // Provisional settings from the standalone controller test; tune on the fan.
   constexpr fan_controller::fan_control_config control_config{
-    .minimum_temperature = 0.0F,
-    .maximum_temperature = 60.0F,
+    .minimum_temperature = 20.0F,
+    .maximum_temperature = 50.0F,
     .minimum_rpm = 400U,
-    .maximum_rpm = 1500U,
+    .maximum_rpm = 1650U,
     .minimum_duty_cycle = 20U,
     .duty_step = 2U,
     .rpm_deadband = 50U
