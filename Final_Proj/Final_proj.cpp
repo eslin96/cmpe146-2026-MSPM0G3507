@@ -15,6 +15,7 @@
 #include "../final_project_fan_controller/drivers/mspm0_pwm.hpp"
 #include "../final_project_fan_controller/pwm/fan_control.hpp"
 #include "../final_project_fan_controller/rpm/mspm0_tachometer.hpp"
+#include "../final_project_fan_controller/tasks/heartbeat_task.hpp"
 
 namespace {
 
@@ -396,6 +397,16 @@ int main()
                   "Display",
                   oled_task_stack_words,
                   &display_context,
+                  tskIDLE_PRIORITY + 1U,
+                  nullptr) != pdPASS) {
+    std::abort();
+  }
+
+  // A visible heartbeat shows that this task is still being scheduled.
+  if (xTaskCreate(fan_controller::heartbeat_task,
+                  "Heartbeat",
+                  configMINIMAL_STACK_SIZE,
+                  nullptr,
                   tskIDLE_PRIORITY + 1U,
                   nullptr) != pdPASS) {
     std::abort();

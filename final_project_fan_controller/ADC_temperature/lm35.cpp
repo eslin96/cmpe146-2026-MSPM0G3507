@@ -12,6 +12,7 @@ constexpr std::uint32_t power_startup_delay_cycles = 16;
 
 void initialize_adc()
 {
+  //PA25
   DL_GPIO_initPeripheralAnalogFunction(IOMUX_PINCM55);
 
   DL_ADC12_reset(ADC0);
