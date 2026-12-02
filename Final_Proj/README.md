@@ -23,4 +23,4 @@ The final system will combine the components using FreeRTOS tasks and communicat
 
 Cooling (Do not recommend, ice is dangerous, but yolo) : https://www.youtube.com/shorts/PUGEr6-HaHc
 
-Heating (warmth from finger): https://youtube.com/shorts/U9BND9i2I8E?feature=share
+Heating (warmth from finger): https://youtube.com/shorts/hz7rkunYIaI?feature=share
