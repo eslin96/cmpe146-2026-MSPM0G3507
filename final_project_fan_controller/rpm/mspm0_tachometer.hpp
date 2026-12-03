@@ -34,10 +34,10 @@ public:
   /**
    * @brief Return the default LaunchPad tachometer input configuration.
    *
-   * PA14 is PINCM36 and is available on the LaunchPad pin-extension header.
+   * PA12 is PINCM34 and is available on the LaunchPad BoosterPack header.
    * The default assumes the common two tachometer pulses per revolution.
    */
-  [[nodiscard]] static mspm0_tachometer_config launchpad_pa14(
+  [[nodiscard]] static mspm0_tachometer_config launchpad_pa12(
     std::uint32_t p_pulses_per_revolution = 2U);
 
   /**

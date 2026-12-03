@@ -8,13 +8,14 @@ whole-number RPM reading for the control, display, and fault-detection tasks.
 
 - `rpm_measurement.hpp/.cpp`: portable pulse-count-to-RPM calculation.
 - `mspm0_tachometer.hpp/.cpp`: MSPM0 GPIO input and interrupt driver.
-- `rpm_task.hpp/.cpp`: FreeRTOS task that publishes the newest reading.
+- `../../Final_Proj/Final_proj.cpp`: the RPM task and its context, grouped in
+  the RPM task wrapper section alongside the other application tasks.
 
 ## Default hardware connection
 
-The default configuration is `PA14` (`PINCM36`, `GPIOA` pin 14) with a falling
-edge interrupt. Connect the fan tachometer wire to PA14 through the LaunchPad
-pin-extension header, connect the fan supply ground to LaunchPad ground, and
+The default configuration is `PA12` (`PINCM34`, `GPIOA` pin 12) with a falling
+edge interrupt. Connect the fan tachometer wire to PA12 through the LaunchPad
+BoosterPack header, connect the fan supply ground to LaunchPad ground, and
 use a pull-up to 3.3 V. Do not connect a 12 V fan signal directly to an MCU
 pin. The fan's tach output must be open-collector/open-drain or level-shifted
 to a safe 3.3 V signal.
@@ -24,7 +25,7 @@ must be checked against the fan datasheet:
 
 ```cpp
 fan_controller::mspm0_tachometer tachometer(
-  fan_controller::mspm0_tachometer::launchpad_pa14(2U));
+  fan_controller::mspm0_tachometer::launchpad_pa12(2U));
 if (!tachometer.initialize()) {
   // Report the configuration failure.
 }
@@ -32,7 +33,7 @@ if (!tachometer.initialize()) {
 
 Use a different `pulses_per_revolution` value if the fan specifies another
 number. The configuration structure also permits another GPIO pin and edge
-polarity if PA14 is needed by another part of the final design.
+polarity if PA12 is needed by another part of the final design.
 
 ## FreeRTOS integration
 
@@ -43,19 +44,23 @@ reading:
 QueueHandle_t rpm_queue = xQueueCreate(
   1, sizeof(fan_controller::rpm_reading));
 
-fan_controller::rpm_task_context rpm_context{
+static rpm_task_context rpm_context{
   &tachometer,
   rpm_queue,
   500U
 };
 
-xTaskCreate(fan_controller::rpm_task,
+xTaskCreate(rpm_task,
             "RPM",
             configMINIMAL_STACK_SIZE,
             &rpm_context,
-            tskIDLE_PRIORITY + 1U,
+            tskIDLE_PRIORITY + 2U,
             nullptr);
 ```
+
+The context type and task function in this example are local to
+`Final_Proj/Final_proj.cpp`; the task and GPIO handler share a long-lived
+tachometer object. Keep the context alive for the task's lifetime.
 
 The 500 ms window gives the controller the same update cadence documented in
 the PWM module. A reading is calculated as
@@ -99,5 +104,6 @@ extern "C" void GROUP1_IRQHandler(void)
 
 If the integration code already handles the GPIO group, call
 `handle_gpio_interrupt()` from that handler instead of adding another ISR.
-Compile all four `.cpp` files in this directory with the final application;
-do not add another `main()` for this module.
+Compile `mspm0_tachometer.cpp` and `rpm_measurement.cpp` with the final
+application. The task itself is in `Final_Proj/Final_proj.cpp`; do not add
+another `main()` for this module.

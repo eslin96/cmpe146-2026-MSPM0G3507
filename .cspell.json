@@ -98,6 +98,15 @@
     "SWCLK",
     "SWDIO",
     "TIMA",
-    "deadband"
+    "deadband",
+    "SSD1306",
+    "SH1106",
+    "msp0g",
+    "precharge",
+    "vcom",
+    "INENA",
+    "PIPD",
+    "PIPU",
+    "HIZ"
   ]
 }

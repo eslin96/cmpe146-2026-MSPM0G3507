@@ -2,22 +2,22 @@
 
 #include <ti/driverlib/driverlib.h>
 
-#include "ti_msp_dl_config.h"
-
 namespace lm35 {
 namespace {
 
 constexpr std::uint32_t adc_sample_time_cycles = 560;
+constexpr std::uint32_t power_startup_delay_cycles = 16;
 
 }  // namespace
 
 void initialize_adc()
 {
+  //PA25
   DL_GPIO_initPeripheralAnalogFunction(IOMUX_PINCM55);
 
   DL_ADC12_reset(ADC0);
   DL_ADC12_enablePower(ADC0);
-  DL_Common_delayCycles(POWER_STARTUP_DELAY);
+  DL_Common_delayCycles(power_startup_delay_cycles);
 
   DL_ADC12_ClockConfig clock_config{};
   clock_config.clockSel = DL_ADC12_CLOCK_SYSOSC;
@@ -47,8 +47,14 @@ void initialize_adc()
 
 std::uint16_t read_adc_code()
 {
+  DL_ADC12_clearInterruptStatus(
+    ADC0, DL_ADC12_INTERRUPT_MEM0_RESULT_LOADED);
+
+  DL_ADC12_enableConversions(ADC0);
   DL_ADC12_startConversion(ADC0);
-  while (DL_ADC12_isConversionStarted(ADC0)) {
+
+  while (DL_ADC12_getRawInterruptStatus(
+           ADC0, DL_ADC12_INTERRUPT_MEM0_RESULT_LOADED) == 0) {
   }
 
   return DL_ADC12_getMemResult(ADC0, DL_ADC12_MEM_IDX_0);

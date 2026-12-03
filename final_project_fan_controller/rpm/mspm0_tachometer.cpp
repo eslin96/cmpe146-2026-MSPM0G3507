@@ -11,14 +11,14 @@ mspm0_tachometer::mspm0_tachometer(mspm0_tachometer_config p_config)
 {
 }
 
-mspm0_tachometer_config mspm0_tachometer::launchpad_pa14(
+mspm0_tachometer_config mspm0_tachometer::launchpad_pa12(
   std::uint32_t p_pulses_per_revolution)
 {
   return {
     GPIOA,
-    DL_GPIO_PIN_14,
-    IOMUX_PINCM36,
-    DL_GPIO_PIN_14_EDGE_FALL,
+    DL_GPIO_PIN_12,
+    IOMUX_PINCM34,
+    DL_GPIO_PIN_12_EDGE_FALL,
     GPIOA_INT_IRQn,
     p_pulses_per_revolution
   };
@@ -32,13 +32,20 @@ bool mspm0_tachometer::initialize()
     return false;
   }
 
+  // Initialize GPIO power here because the application does not use SysConfig.
+  // Preserve the port configuration if another driver already powered it.
+  if (!DL_GPIO_isPowerEnabled(m_config.port)) {
+    DL_GPIO_enablePower(m_config.port);
+    DL_Common_delayCycles(16U);
+  }
+
   // The PC-fan tachometer is normally an open-collector output. The
   // pull-up makes the released state HIGH and each tach pulse a FALLING edge.
   DL_GPIO_initDigitalInputFeatures(
     m_config.iomux,
     DL_GPIO_INVERSION_DISABLE,
     DL_GPIO_RESISTOR_PULL_UP,
-    DL_GPIO_HYSTERESIS_DISABLE,
+    DL_GPIO_HYSTERESIS_ENABLE,
     DL_GPIO_WAKEUP_DISABLE);
 
   // GPIO pins 0-15 and 16-31 use separate edge-polarity registers. Preserve
