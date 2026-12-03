@@ -7,15 +7,15 @@
 #include "queue.h"
 #include "task.h"
 
-#include "../final_project_fan_controller/ADC_temperature/lm35.hpp"
-#include "../final_project_fan_controller/drivers/mspm0_pwm.hpp"
-#include "../final_project_fan_controller/pwm/fan_control.hpp"
-#include "../final_project_fan_controller/rpm/mspm0_tachometer.hpp"
-#include "../final_project_fan_controller/tasks/control_task.hpp"
-#include "../final_project_fan_controller/tasks/heartbeat_task.hpp"
-#include "../final_project_fan_controller/tasks/oled_task.hpp"
-#include "../final_project_fan_controller/tasks/rpm_task.hpp"
-#include "../final_project_fan_controller/tasks/temperature_task.hpp"
+#include "../Drivers_tasks/ADC_temperature/lm35.hpp"
+#include "../Drivers_tasks/drivers/mspm0_pwm.hpp"
+#include "../Drivers_tasks/pwm/fan_control.hpp"
+#include "../Drivers_tasks/rpm/mspm0_tachometer.hpp"
+#include "../Drivers_tasks/tasks/control_task.hpp"
+#include "../Drivers_tasks/tasks/heartbeat_task.hpp"
+#include "../Drivers_tasks/tasks/oled_task.hpp"
+#include "../Drivers_tasks/tasks/rpm_task.hpp"
+#include "../Drivers_tasks/tasks/temperature_task.hpp"
 
 namespace {
 
